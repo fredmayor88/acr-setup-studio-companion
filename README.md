@@ -1,6 +1,22 @@
 # ACR Setup Studio Companion
 
-A small Windows program for [ACR Setup Studio](https://acr-setup-studio.fredmayor.me). It lets the Setups tab save a setup directly into Assetto Corsa Rally, and replay your recent driving on the car's suspension in 3D. You do not need to open or copy files by hand.
+A small Windows program for [ACR Setup Studio](https://acr-setup-studio.fredmayor.me). It lets the Setups tab save a setup directly into Assetto Corsa Rally, and record and replay your recent driving on the car's suspension in 3D. Also provides a MCP so you can use programs like Claude or ChatGPT to analyze your driving. 
+
+## Features
+- record, replay, and analyze your drives inside [ACR Setup Studio](https://acr-setup-studio.fredmayor.me)
+- manage your setups from the page
+- analyze your driving and the setup using the MCP with LLMs like Claude or ChatGPT
+
+
+## Screenshots
+
+**The setup studio companion in your taskbar**
+
+[![ACR Setup Studio Companion](docs/companion.png)](docs/companion.png)
+
+**Languages supported**
+
+[![Languages supported](docs/companion-languages.png)](docs/companion-languages.png)
 
 ## What it does
 
