@@ -56,6 +56,8 @@ An AI program on your PC, for example Claude Desktop or the ChatGPT desktop app,
 1. Right-click the icon next to the clock and check **Enable MCP**. It is off until you check it.
 2. Click **How to connect the MCP** and follow the steps. They hold the lines to copy.
 
+What it can answer, with questions to copy and the list of tools: https://acr-setup-studio.fredmayor.me/mcp/
+
 For Claude Desktop:
 
 - The short way: download `acr-setup-studio-companion.mcpb` from the page of the latest release:
@@ -152,6 +154,7 @@ Click the icon to see:
 - **Start with Windows**: when checked, the program starts when you sign in to Windows. If you move the exe or replace it with a newer one under another name, check **Start with Windows** again. If you turn the program off in the Startup apps list of Windows, the line shows unchecked.
 - **Enable MCP**: a checkbox, saved in the settings file (`mcp`); unchecked by default. When it is checked, an AI program can ask about your saved runs, and save a setup into the game (see "Use it with an AI program" above).
 - **How to connect the MCP**: writes short instructions to `How to connect the MCP.txt` in the program's folder (next to the settings file) and opens it in your text editor, so you can copy the lines. It is rewritten each time, in the language of the menu.
+- **What you can ask the MCP**: opens https://acr-setup-studio.fredmayor.me/mcp/ in your browser, in the language of the menu. Your browser connects to the internet for this, not the program.
 - **Language**: opens the list of languages (see "Languages" below)
 - **Open ACR Setup Studio**: opens the site in your browser
 - **Open the backups folder**: opens the folder above
