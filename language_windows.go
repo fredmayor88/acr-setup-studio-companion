@@ -12,21 +12,24 @@ import (
 	"github.com/fredmayor88/acr-setup-studio-companion/internal/lang"
 )
 
-// inUse are the texts of the language in use: set at start, and by the menu's Language list.
-var inUse atomic.Pointer[lang.Texts]
+// inUse is the language in use: set at start, and by the menu's Language list.
+var inUse atomic.Pointer[lang.Lang]
+
+// language is the language in use, English until setTexts. Safe to call from any goroutine.
+func language() lang.Lang {
+	if l := inUse.Load(); l != nil {
+		return *l
+	}
+	return lang.All()[0]
+}
 
 // texts are the texts of the language in use. Safe to call from any goroutine.
-func texts() lang.Texts {
-	if t := inUse.Load(); t != nil {
-		return *t
-	}
-	return lang.English
-}
+func texts() lang.Texts { return language().Texts }
 
 // setTexts puts the language chosen in force: a code of lang.All, or "" for the system's.
 func setTexts(chosen string) {
-	t := lang.Pick(chosen, systemLanguages()).Texts
-	inUse.Store(&t)
+	l := lang.Pick(chosen, systemLanguages())
+	inUse.Store(&l)
 }
 
 // systemLanguages are the display languages of Windows for this user, the preferred one first;

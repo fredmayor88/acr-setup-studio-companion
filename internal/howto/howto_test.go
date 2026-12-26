@@ -23,6 +23,9 @@ Use acr-setup-studio. Look at my newest saved run. Where did the wheels lock or 
 
 Use acr-setup-studio. Compare my two newest runs on the same stage. Where was I faster, and what did I do differently there?
 
+More questions to try, and the list of tools:
+https://acr-setup-studio.fredmayor.me/mcp/
+
 ChatGPT desktop app
 Settings > Plugins (under Integrations) > Add > MCP server.
 Choose STDIO, fill in these fields and save:
@@ -63,8 +66,10 @@ If you move the companion to another folder, do step 2 again.
 Close the AI program before you replace the companion with a new version.
 `
 
+func english() lang.Lang { return lang.All()[0] }
+
 func TestEnglishText(t *testing.T) {
-	got := Text(lang.English, `C:\Program Files\ACR\acr-setup-studio-companion.exe`)
+	got := Text(english(), `C:\Program Files\ACR\acr-setup-studio-companion.exe`)
 	if got != wantEnglish {
 		t.Fatalf("got:\n%s\nwant:\n%s", got, wantEnglish)
 	}
@@ -78,7 +83,7 @@ func TestJSONBlockGivesBackThePath(t *testing.T) {
 		`C:\a "quoted" <dir>\x.exe`,
 	} {
 		for _, l := range lang.All() {
-			text := Text(l.Texts, exe)
+			text := Text(l, exe)
 			m := block.FindStringSubmatch(text)
 			if m == nil {
 				t.Fatalf("%s: no JSON block in %q", l.Code, text)
@@ -101,16 +106,16 @@ func TestJSONBlockGivesBackThePath(t *testing.T) {
 			}
 		}
 	}
-	if !strings.Contains(Text(lang.English, `C:\Games & more\Ünï\x.exe`), `"C:\\Games & more\\Ünï\\x.exe"`) {
+	if !strings.Contains(Text(english(), `C:\Games & more\Ünï\x.exe`), `"C:\\Games & more\\Ünï\\x.exe"`) {
 		t.Error("the path is not kept readable")
 	}
 }
 
 func TestEveryLanguageHasTheSameLines(t *testing.T) {
 	exe := `C:\X\y.exe`
-	count := strings.Count(Text(lang.English, exe), "\n")
+	count := strings.Count(Text(english(), exe), "\n")
 	for _, l := range lang.All() {
-		text := Text(l.Texts, exe)
+		text := Text(l, exe)
 		if strings.Count(text, "\n") != count || strings.Contains(text, "%") {
 			t.Errorf("%s: %d lines or a %% left in it", l.Code, strings.Count(text, "\n"))
 		}
@@ -127,7 +132,7 @@ func TestEveryLanguageHasTheSameLines(t *testing.T) {
 func TestInstallFileComesFirstInEveryLanguage(t *testing.T) {
 	exe := `C:\X\y.exe`
 	for _, l := range lang.All() {
-		text := Text(l.Texts, exe)
+		text := Text(l, exe)
 		_, part, ok := strings.Cut(text, "\nClaude Desktop\n")
 		if !ok {
 			t.Fatalf("%s: no Claude Desktop part", l.Code)
@@ -161,6 +166,38 @@ func TestInstallFileComesFirstInEveryLanguage(t *testing.T) {
 			if !strings.Contains(l.Texts.HowToClaudeDesktop, keep) {
 				t.Errorf("%s: no %q", l.Code, keep)
 			}
+		}
+	}
+}
+
+// The site's own language codes; English has the plain address.
+var wantPages = map[string]string{
+	"en": "https://acr-setup-studio.fredmayor.me/mcp/",
+	"es": "https://acr-setup-studio.fredmayor.me/mcp/?lang=es",
+	"ja": "https://acr-setup-studio.fredmayor.me/mcp/?lang=ja",
+	"fr": "https://acr-setup-studio.fredmayor.me/mcp/?lang=fr",
+	"de": "https://acr-setup-studio.fredmayor.me/mcp/?lang=de",
+	"it": "https://acr-setup-studio.fredmayor.me/mcp/?lang=it",
+	"zh": "https://acr-setup-studio.fredmayor.me/mcp/?lang=zh",
+}
+
+func TestPageAddressPerLanguage(t *testing.T) {
+	if len(wantPages) != len(lang.All()) {
+		t.Fatalf("%d addresses for %d languages", len(wantPages), len(lang.All()))
+	}
+	for _, l := range lang.All() {
+		if got := PageURL(l.Code); got != wantPages[l.Code] {
+			t.Errorf("%s: %q, want %q", l.Code, got, wantPages[l.Code])
+		}
+	}
+}
+
+// The page's address stands after the example questions and before the first AI program, in every language.
+func TestThePageFollowsTheExampleQuestions(t *testing.T) {
+	for _, l := range lang.All() {
+		want := "\n" + l.Texts.HowToPrompt2 + "\n\n" + l.Texts.HowToMore + "\n" + wantPages[l.Code] + "\n\nChatGPT desktop app\n"
+		if text := Text(l, `C:\X\y.exe`); !strings.Contains(text, want) {
+			t.Errorf("%s: no %q in %q", l.Code, want, text)
 		}
 	}
 }

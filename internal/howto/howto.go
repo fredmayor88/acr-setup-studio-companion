@@ -19,6 +19,17 @@ const FileName = "How to connect the MCP.txt"
 // ReleasesURL is the page of the latest release, where acr-setup-studio-companion.mcpb is.
 const ReleasesURL = "https://github.com/fredmayor88/acr-setup-studio-companion/releases/latest"
 
+// SiteMCPPage is the site's page about the MCP server, in English: what it gives, questions to try, the list of tools.
+const SiteMCPPage = "https://acr-setup-studio.fredmayor.me/mcp/"
+
+// PageURL is SiteMCPPage in the language with that code (one of lang.All, which are the site's own codes).
+func PageURL(code string) string {
+	if code == lang.All()[0].Code { // English, the page's own language
+		return SiteMCPPage
+	}
+	return SiteMCPPage + "?lang=" + code
+}
+
 // jsonString is s as a JSON string with its quotes. Characters such as & < > stay readable.
 func jsonString(s string) string {
 	var b bytes.Buffer
@@ -30,9 +41,10 @@ func jsonString(s string) string {
 	return strings.TrimSuffix(b.String(), "\n")
 }
 
-// Text is the instructions in the language of t, for the program at exe (os.Executable()). Lines
+// Text is the instructions in the language l, for the program at exe (os.Executable()). Lines
 // end with "\n"; Write makes them Windows line ends.
-func Text(t lang.Texts, exe string) string {
+func Text(l lang.Lang, exe string) string {
+	t := l.Texts
 	var b strings.Builder
 	line := func(s string) { b.WriteString(s + "\n") }
 	line(t.HowToTitle)
@@ -45,6 +57,9 @@ func Text(t lang.Texts, exe string) string {
 	line(t.HowToPrompt1)
 	line("")
 	line(t.HowToPrompt2)
+	line("")
+	line(t.HowToMore)
+	line(PageURL(l.Code))
 	line("")
 	line("ChatGPT desktop app")
 	line(t.HowToChatGPT)

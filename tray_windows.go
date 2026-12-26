@@ -183,6 +183,15 @@ func howToLog(err error) string {
 	return "instructions: could not open them: " + failureReason(err)
 }
 
+// openMCPPage opens the site's MCP page in the default browser, in the language with that code, and
+// gives the log line. start is shellOpen; a test gives its own, so no browser opens.
+func openMCPPage(code string, start func(file, params string) error) string {
+	if err := start(howto.PageURL(code), ""); err != nil {
+		return "MCP page: could not open it: " + failureReason(err)
+	}
+	return "MCP page: opened"
+}
+
 // startFailure is the text shown when the start with Windows setting cannot be changed or read.
 func startFailure(t lang.Texts, err error) string {
 	return fmt.Sprintf(t.StartNotChanged, failureReason(err))
@@ -263,6 +272,7 @@ func runTray(ctx context.Context, backupDir string, lg *applog.Log, keep keeper,
 		startLine := systray.AddMenuItemCheckbox(texts().StartWithWin, "", startOn)
 		mcpLine := systray.AddMenuItemCheckbox(texts().EnableMCP, "", keep.set.MCP)
 		howLine := systray.AddMenuItem(texts().HowToLine, "")
+		pageLine := systray.AddMenuItem(texts().MCPPageLine, "")
 		langs := addLanguages(ctx, keep.set.Language)
 		site := systray.AddMenuItem(texts().OpenSite, "")
 		backups := systray.AddMenuItem(texts().OpenBackups, "")
@@ -383,7 +393,7 @@ func runTray(ctx context.Context, backupDir string, lg *applog.Log, keep keeper,
 					err := exeErr
 					if err == nil {
 						var path string
-						if path, err = howto.Write(keep.dir, howto.Text(texts(), exe)); err == nil {
+						if path, err = howto.Write(keep.dir, howto.Text(language(), exe)); err == nil {
 							err = shellOpen(path, "")
 						}
 					}
@@ -393,6 +403,8 @@ func runTray(ctx context.Context, backupDir string, lg *applog.Log, keep keeper,
 						break
 					}
 					lg.Printf("instructions: opened")
+				case <-pageLine.ClickedCh:
+					lg.Printf("%s", openMCPPage(language().Code, shellOpen))
 				case code := <-langs.clicked:
 					if code == keep.set.Language {
 						break
@@ -406,6 +418,7 @@ func runTray(ctx context.Context, backupDir string, lg *applog.Log, keep keeper,
 					startLine.SetTitle(t.StartWithWin)
 					mcpLine.SetTitle(t.EnableMCP)
 					howLine.SetTitle(t.HowToLine)
+					pageLine.SetTitle(t.MCPPageLine)
 					langs.show(t, code)
 					site.SetTitle(t.OpenSite)
 					backups.SetTitle(t.OpenBackups)

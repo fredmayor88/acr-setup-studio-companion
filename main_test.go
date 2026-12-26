@@ -13,6 +13,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"github.com/fredmayor88/acr-setup-studio-companion/internal/bridge"
 	"github.com/fredmayor88/acr-setup-studio-companion/internal/game"
 	"github.com/fredmayor88/acr-setup-studio-companion/internal/lang"
 )
@@ -271,6 +272,29 @@ func TestHowToLogLineHasNoPath(t *testing.T) {
 	}
 }
 
+// The menu line opens the site's MCP page, in the language in use.
+func TestOpenMCPPage(t *testing.T) {
+	want := bridge.SiteOrigin + "/mcp/"
+	for _, l := range lang.All() {
+		var opened []string
+		got := openMCPPage(l.Code, func(file, params string) error {
+			opened = append(opened, file+params)
+			return nil
+		})
+		page := want
+		if l.Code != "en" {
+			page += "?lang=" + l.Code
+		}
+		if !reflect.DeepEqual(opened, []string{page}) || got != "MCP page: opened" {
+			t.Errorf("%s: opened %q, log %q", l.Code, opened, got)
+		}
+	}
+	got := openMCPPage("en", func(string, string) error { return fmt.Errorf("start: %w", errors.New("no browser.")) })
+	if got != "MCP page: could not open it: no browser" {
+		t.Errorf("failure: log %q", got)
+	}
+}
+
 func TestRunsSaveFailureText(t *testing.T) {
 	got := runsSaveFailure(lang.English, errors.New("the disk is full."))
 	want := "Could not save the setting: the disk is full. The program uses the new runs folder until it is closed."
@@ -357,6 +381,9 @@ func TestSetTexts(t *testing.T) {
 		setTexts(l.Code)
 		if texts() != l.Texts {
 			t.Errorf("setTexts(%q): Quit is %q", l.Code, texts().Quit)
+		}
+		if got := language().Code; got != l.Code {
+			t.Errorf("setTexts(%q): the language is %q", l.Code, got)
 		}
 		if got := langLogWord(l.Code); got != l.Code {
 			t.Errorf("langLogWord(%q) = %q", l.Code, got)

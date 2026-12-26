@@ -69,6 +69,7 @@ type Texts struct {
 
 	// The instructions file (internal/howto): each sentence is one text.
 	HowToLine              string // the tray line
+	MCPPageLine            string // the tray line that opens the site's MCP page
 	HowToNotOpened         string // the reason
 	HowToTitle             string
 	HowToTurnOn            string // the checkbox's name (EnableMCP)
@@ -77,6 +78,7 @@ type Texts struct {
 	HowToAsk               string
 	HowToPrompt1           string // an example question, in the language
 	HowToPrompt2           string // an example question, in the language
+	HowToMore              string // the page's address follows on the next line
 	HowToChatGPT           string
 	HowToChatGPTFields     string
 	HowToClaudeDesktop     string
